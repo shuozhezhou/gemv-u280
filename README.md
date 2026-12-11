@@ -4,29 +4,18 @@ EECE 5698 — FPGAs in the Cloud, Fall 2026
 
 Shuozhe Zhou, Yifan Zhu
 
-> **Project Update 2** (due 2026-11-24). The graded snapshot is branch
-> [`project-update2`](https://github.com/shuozhezhou/gemv-u280/tree/project-update2);
-> it does not change after the deadline. New in this update: accuracy metrics against
-> the true result (section 7), a bit-width design-space exploration (section 8), where
-> the input data comes from (section 3.1), who does what (section 11) and the code we
-> started from (section 12). `main` keeps moving.
-> The report for this update is
-> [`reports/ProjectUpdate2-ShuozheZhou-YifanZhu.pdf`](reports/ProjectUpdate2-ShuozheZhou-YifanZhu.pdf).
+> **Preliminary final report (Dec 11, 2026):**
+> [`reports/Zhou-PreliminaryProjectReport-ShuozheZhou-YifanZhu.pdf`](reports/Zhou-PreliminaryProjectReport-ShuozheZhou-YifanZhu.pdf).
+> Results are in sections 6–10 of this README; section 10 has the L3 kernels, INT4, up to
+> 8 compute units, GPT-2 / Qwen3 on the card, the batched kernel and speculative decoding.
+> **Bitstreams** (.xclbin, too large for git) are attached to release
+> [`v1.0`](https://github.com/shuozhezhou/gemv-u280/releases/tag/v1.0); section 5.6 says
+> where to put them. Final report due Dec 18.
 >
-> **After the deadline (Nov 24 evening)** we ran more experiments on the same two bitstreams:
-> a size sweep from 256 × 256 to Llama-2-7B layer shapes, board power and energy per GEMV,
-> a fitted cycle model, and a fair multi-threaded CPU baseline with RAPL energy (section 9).
-> Supplement report:
-> [`reports/ProjectUpdate2-Supplement-ShuozheZhou-YifanZhu.pdf`](reports/ProjectUpdate2-Supplement-ShuozheZhou-YifanZhu.pdf)
-> (the submitted report plus sections 4.3 and 4.4).
->
-> **Nov 25: L3 on the board and whole LLMs on the card** (section 10). L3 kernels at one
-> 64-weight group per cycle (4096 × 4096 in 1.31 ms, below the CPU energy crossover; INT4 in
-> 0.68 ms), up to 8 compute units after fixing an HBM-switch mapping problem (94 GB/s,
-> 8.4 mJ per GEMV), GPT-2 small and Qwen3-0.6B running every linear layer on the U280
-> (bit-exact, perplexity within 1% of FP32 with smoothing), and a batched kernel used for
-> speculative decoding. The supplement report includes these results as section 4.4.
->
+> Earlier snapshots: Project Update 2 is branch
+> [`project-update2`](https://github.com/shuozhezhou/gemv-u280/tree/project-update2)
+> (report [`reports/ProjectUpdate2-ShuozheZhou-YifanZhu.pdf`](reports/ProjectUpdate2-ShuozheZhou-YifanZhu.pdf),
+> supplement [`reports/ProjectUpdate2-Supplement-ShuozheZhou-YifanZhu.pdf`](reports/ProjectUpdate2-Supplement-ShuozheZhou-YifanZhu.pdf)).
 > Project Update 1 is frozen as branch and release
 > [`project-update-1`](https://github.com/shuozhezhou/gemv-u280/tree/project-update-1).
 
@@ -273,16 +262,32 @@ make host_multi
 # on the U280 node
 ./build/gemv_host_multi <xclbin> gemv_int8_ps 8 data/n4096_rand_s1 2000
 python3 host/llm_fpga.py --model <gpt2 dir> --backend fpga --xclbin <xclbin> --kernel gemv_int8_ps \
-    --cus 4 --smooth 0.5 --calib calib_text.txt --ppl ppl_text.txt --check
+    --cus 4 --smooth 0.5 --calib results/gpt2/calib_text.txt --ppl results/gpt2/ppl_text.txt --check
 python3 host/llm_fpga.py --model <gpt2 dir> --backend fpga --xclbin <bw xclbin> --kernel gemv_int8_ps_bw \
-    --smooth 0.5 --calib calib_text.txt --prompt "..." --tokens 128 --spec 7
+    --smooth 0.5 --calib results/gpt2/calib_text.txt --prompt "..." --tokens 128 --spec 7
 python3 host/bench_batch.py <bw xclbin> 200 gemv_int8_ps_bw
 ```
 
+**Using the prebuilt bitstreams instead of building** (a build takes 1.5–2.5 h): download the
+.xclbin files from release [`v1.0`](https://github.com/shuozhezhou/gemv-u280/releases/tag/v1.0)
+and put each one where the Makefile expects it, `build/<name>.hw/<name>.xclbin`, e.g.
+
+```bash
+mkdir -p build/gemv_int8_ps.hw && mv gemv_int8_ps.xclbin build/gemv_int8_ps.hw/
+for f in *.xclbin; do n=${f%.xclbin}; mkdir -p build/$n.hw && mv $f build/$n.hw/; done   # all at once
+```
+
+The host programs are built on the U280 node itself (`make host host_multi`, needs g++ and XRT).
+
 Model directories hold the Hugging Face files (`model.safetensors`, `config.json`, `vocab.json`,
-`merges.txt`) of `openai-community/gpt2` and `Qwen/Qwen3-0.6B`. The texts used for perplexity
-and calibration are in `results/gpt2/`. `scripts/run_spec_board.sh` runs the speculative-decoding
-experiment with board power sampling.
+`merges.txt`) of [`openai-community/gpt2`](https://huggingface.co/openai-community/gpt2) and
+[`Qwen/Qwen3-0.6B`](https://huggingface.co/Qwen/Qwen3-0.6B). The texts used for perplexity and
+calibration are in `results/gpt2/`, the prompts in `scripts/prompts_spec.txt`. The full
+speculative-decoding experiment with board power sampling, from the repository root:
+
+```bash
+KERNEL=gemv_int8_ps_bw bash scripts/run_spec_board.sh build/gemv_int8_ps_bw.hw/gemv_int8_ps_bw.xclbin <gpt2 dir> gpt2 128
+```
 
 ## 6. Results
 
@@ -656,14 +661,19 @@ Script: `scripts/run_spec_board.sh`, `scripts/summarize_spec.py`.
 
 ## 12. Contributions
 
-Shuozhe Zhou wrote all code in this repository so far and ran all experiments
-(golden model, kernels, testbenches, host programs, LLM driver, Makefile, builds and
-hardware runs on OCT, accuracy script and bit-width sweep, README and reports).
+Both authors defined the project scope and the plan together (the choice of the
+LLM-decoding GEMV problem, the INT8 group format, the layered L0–L4 plan and the
+experiments to run), discussed the design decisions at each project update, and reviewed
+the results, the presentation and the reports together.
 
-Yifan Zhu's planned parts for the final phase, committed under his own GitHub account:
-extracting real Llama-2-7B weights and activations as test inputs, the CPU/GPU
-baselines, and the accuracy analysis on real data. Shuozhe Zhou continues with the
-L3 kernel and the hardware runs.
+Shuozhe Zhou led the hardware implementation: the GEMV kernels (L1 FP32, L2 INT8, the L3
+partial-sum, fixed-point and INT4 kernels, the multi-CU configurations and the batched
+kernel), the golden models and test cases, the XRT host programs and the LLM driver, and
+the hardware builds and board experiments on the Open Cloud Testbed.
+
+Yifan Zhu worked on related code for the project, prepared and presented the
+introduction, validation, lessons-learned and future-work parts of the final
+presentation, and takes part in the project demo.
 
 ## 13. Code sources
 

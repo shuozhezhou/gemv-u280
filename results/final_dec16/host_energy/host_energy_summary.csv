@@ -1,0 +1,5 @@
+config,runs,decode_tok_per_s,host_W,host_J_per_token
+gpt2_x1,3,25.677,96.940,3.777
+gpt2_x4,3,35.980,100.507,2.795
+qwen_x4,3,13.207,99.868,7.558
+gpt2_specqa,3,60.857,99.960,1.643

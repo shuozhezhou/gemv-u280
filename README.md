@@ -4,13 +4,17 @@ EECE 5698 — FPGAs in the Cloud, Fall 2026
 
 Shuozhe Zhou, Yifan Zhu
 
-> **Preliminary final report (Dec 11, 2026):**
+> **Final report (Dec 18, 2026):**
+> [`reports/Zhou-FinalProjectReport-ShuozheZhou-YifanZhu.pdf`](reports/Zhou-FinalProjectReport-ShuozheZhou-YifanZhu.pdf).
+> Preliminary report (Dec 11):
 > [`reports/Zhou-PreliminaryProjectReport-ShuozheZhou-YifanZhu.pdf`](reports/Zhou-PreliminaryProjectReport-ShuozheZhou-YifanZhu.pdf).
 > Results are in sections 6–10 of this README; section 10 has the L3 kernels, INT4, up to
-> 8 compute units, GPT-2 / Qwen3 on the card, the batched kernel and speculative decoding.
+> 8 compute units, GPT-2 / Qwen3 on the card, the batched kernel and speculative decoding;
+> section 10.6 has the final-report runs (INT4 in whole models, repeated runs, energy of the
+> batched kernel, PyTorch CPU baseline, system energy per token).
 > **Bitstreams** (.xclbin, too large for git) are attached to release
 > [`v1.0`](https://github.com/shuozhezhou/gemv-u280/releases/tag/v1.0); section 5.6 says
-> where to put them. Final report due Dec 18.
+> where to put them.
 >
 > Earlier snapshots: Project Update 2 is branch
 > [`project-update2`](https://github.com/shuozhezhou/gemv-u280/tree/project-update2)
@@ -109,6 +113,10 @@ kernels/gemv_dse.cpp      csynth-only bit-width / group-size DSE kernel
 host/host_multi.cpp       XRT host for N CUs (rows split across CUs)
 host/llm_fpga.py          GPT-2 / Qwen3 on the card (pyxrt), perplexity, speculative decoding
 host/bench_batch.py       batched kernel: time and bit-exactness for 1..8 vectors
+host/bw_steady.py         batched kernel: steady loop for a fixed time (power / energy per GEMV)
+host/cpu_llm_bench.py     PyTorch + transformers CPU baseline for the whole models (speed, RAPL energy)
+scripts/run_final_board.sh, summarize_final.py        repeated model runs + board power (section 10.6)
+scripts/run_host_energy.sh, summarize_host_energy.py  host RAPL power while the card generates
 tb/tb_gemv_fp32.cpp       HLS C testbench, FP32 (tolerance 1e-6 x max|y|; all bit-exact)
 tb/tb_gemv_int8.cpp       HLS C testbench, INT8 (bit-exact required)
 host/host.cpp             XRT host program + CPU version
@@ -122,7 +130,7 @@ data/<case>/              committed small test cases: inputs + golden outputs
 data/CHECKSUMS.md5        checksums of the generated 4096 x 4096 cases
 results/                  our logs and reports (csim, csynth, sw_emu, hw_emu, hw_build, hw,
                           accuracy, dse, hw_sweep, hw_sweep_l3, multi_cu, gpt2, qwen3,
-                          llm_on_fpga, spec_decode, l3/NOTES.md)
+                          llm_on_fpga, spec_decode, final_dec16, l3/NOTES.md)
 Makefile, env.sh          build/run commands and tool setup
 ```
 
@@ -266,6 +274,15 @@ python3 host/llm_fpga.py --model <gpt2 dir> --backend fpga --xclbin <xclbin> --k
 python3 host/llm_fpga.py --model <gpt2 dir> --backend fpga --xclbin <bw xclbin> --kernel gemv_int8_ps_bw \
     --smooth 0.5 --calib results/gpt2/calib_text.txt --prompt "..." --tokens 128 --spec 7
 python3 host/bench_batch.py <bw xclbin> 200 gemv_int8_ps_bw
+# final-report runs (section 10.6); model paths via G2=... QW=... (default /mydata/models/...)
+python3 host/llm_fpga.py --model <gpt2 dir> --backend golden --wbits 4 --smooth 0.1 \
+    --calib results/gpt2/calib_text.txt --ppl results/gpt2/ppl_text.txt      # INT4 perplexity (CPU only)
+bash scripts/run_final_board.sh 5 logs_final && python3 scripts/summarize_final.py logs_final
+bash scripts/run_host_energy.sh logs_host_energy 3 && python3 scripts/summarize_host_energy.py logs_host_energy
+python3 -m venv venv && venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu \
+    && venv/bin/pip install transformers safetensors
+sudo venv/bin/python host/cpu_llm_bench.py --model <gpt2 dir> --threads 1,8,16,32,64 --tokens 64 \
+    --repeats 3 --ppl results/gpt2/ppl_text.txt                              # add --int8 for dynamic INT8
 ```
 
 **Using the prebuilt bitstreams instead of building** (a build takes 1.5–2.5 h): download the
@@ -648,11 +665,76 @@ Logs: `results/spec_decode/kernel_bw/logs_spec/` (`*_gpt2_bw2.log`: fair runs ab
 `spec_summary_gpt2_bw2.csv`: summary incl. power), the first kernel in `results/spec_decode/kernel_b_strided/`.
 Script: `scripts/run_spec_board.sh`, `scripts/summarize_spec.py`.
 
+### 10.6 Final-report runs (Dec 14–16, node pc156)
+
+**INT4 weights in whole models** (`llm_fpga.py --backend golden --wbits 4`: every linear layer in
+the INT4 format of L3c, computed by the bit-exact golden model of the INT4 kernel; perplexity on
+the same 204 / 203-token text). FP32: GPT-2 13.51, Qwen3 18.89.
+
+| Smoothing alpha | none | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.8 |
+|---|---|---|---|---|---|---|---|
+| GPT-2, INT4 | 5231 | **19.67** | 19.76 | 23.31 | 28.06 | 32.67 | 104.79 |
+| GPT-2, INT8 | 66.06 | – | – | – | – | **13.44** | 14.30 |
+| Qwen3, INT4 | 33.01 | – | 26.50 | 26.24 | 26.32 | **25.55** | 34.50 |
+| Qwen3, INT8 | 19.17 | – | – | – | – | **19.11** | 19.74 |
+
+Plain round-to-nearest INT4 costs 46% (GPT-2) and 35% (Qwen3) perplexity even at the best
+alpha; for GPT-2, smoothing beyond 0.2 hurts INT4 because it moves the outliers into the weights.
+GPTQ/AWQ-style weight selection would be needed (same format, no kernel change).
+
+**Repeated generation runs** (`scripts/run_final_board.sh`, 5 runs each, 64 tokens, alpha = 0.5;
+J/token = board W × generation time / tokens; idle board 27.9 W):
+
+| Configuration | steps/s (mean ± std) | decode tok/s | board W | J/token (board) |
+|---|---|---|---|---|
+| GPT-2, 1 CU | 28.8 ± 0.9 | 26.3 | 24.7 | 0.94 |
+| GPT-2, 4 CUs aligned | 39.3 ± 0.2 | 35.9 | 27.9 | 0.78 |
+| GPT-2, 8 CUs aligned | 28.9 ± 0.3 | 26.5 | 29.6 | 1.12 |
+| Qwen3, 4 CUs aligned | 14.4 ± 0.1 | 13.2 | 28.0 | 2.12 |
+| Qwen3, 8 CUs aligned | 11.4 ± 0.2 | 10.4 | 29.7 | 2.85 |
+
+**Batched kernel energy** (`host/bw_steady.py`, 4096 × 4096, 40 s each, bit-exact): 1 vector per
+call 1.362 ms at 27.4 W = 37.3 mJ per GEMV; **8 vectors per call 0.171 ms per vector at 28.5 W =
+4.9 mJ per GEMV**, the lowest of all our designs (8 CUs: 8.4 mJ; best CPU: 34.2 mJ).
+
+**PyTorch CPU baseline** (`host/cpu_llm_bench.py`, PyTorch 2 CPU + transformers on the two Xeons,
+same tokenizer and prompt, 64 tokens with KV cache, 3 runs, RAPL package + DRAM of both sockets;
+idle 94.4 W). PyTorch FP32 perplexities equal our NumPy model (13.507, 18.893).
+
+| Configuration | ppl | decode tok/s | CPU W | J/token |
+|---|---|---|---|---|
+| GPT-2 FP32, 8 threads (lowest energy) | 13.51 | 50.5 | 139 | 2.75 |
+| GPT-2 FP32, 16 threads (fastest) | 13.51 | 57.4 | 162 | 2.83 |
+| Qwen3 FP32, 16 threads (lowest energy) | 18.89 | 20.9 | 161 | 7.73 |
+| Qwen3 FP32, 32 threads (fastest) | 18.89 | 22.0 | 198 | 8.99 |
+| Qwen3 dynamic INT8, 16 threads | 83.07 | 26.8 | 148 | 5.53 |
+
+**System energy of the U280 path** (`scripts/run_host_energy.sh`: host RAPL during generation;
+system J/token = (board W + host W) / tok/s):
+
+| Configuration | decode tok/s | board W | host W | J/token board | J/token system |
+|---|---|---|---|---|---|
+| GPT-2, 1 CU | 26.3 | 24.7 | 97 | 0.94 | 4.62 |
+| GPT-2, 4 CUs | 35.9 | 27.9 | 101 | 0.78 | 3.57 |
+| GPT-2, 1 CU + speculative (question prompt, 128 tokens) | 60.9 | 23.8 | 100 | 0.39 | 2.03 |
+| Qwen3, 4 CUs | 13.2 | 28.0 | 100 | 2.12 | 9.68 |
+
+- PyTorch on the CPU is 1.6× faster per token than our best non-speculative U280 configuration.
+- The card alone uses 3–4× less energy per token than PyTorch, but our Python host keeps the CPU
+  at about 100 W, so the system uses 1.3× more energy per token than the best PyTorch run.
+- Only speculative decoding on the question prompt beats PyTorch on both speed and system energy.
+- PyTorch's dynamic INT8 is faster but raises Qwen3's perplexity to 83; our group-wise INT8 keeps 19.01.
+
+Logs: `results/final_dec16/` (`int4_ppl/`, `board/` with `final_summary.csv`, `cpu_torch/`,
+`host_energy/` with `host_energy_summary.csv`).
+
 ## 11. Next steps
 
 - ~~L3: partial sums / fixed point, dataflow, several HBM channels~~ done (section 10).
 - ~~L3 target: 4096 × 4096 in ≤ 1.47 ms~~ done: 1.31 ms (1 CU), 0.24 ms (8 CUs).
-- ~~INT4 in hardware~~ done (section 10.1); next: INT4 whole-model accuracy with smoothing.
+- ~~INT4 in hardware~~ done (section 10.1); ~~INT4 whole-model accuracy~~ done (section 10.6):
+  round-to-nearest loses 35–46% perplexity; next: GPTQ / AWQ weights in the same format.
+- ~~PyTorch CPU baseline and system energy per token~~ done (section 10.6).
 - Host overhead: a C++ host (or XRT run lists) for the LLM driver; Python now takes more time
   than the card per token.
 - Batched kernel on several CUs (batching × CUs), and more HBM channels per CU for Qwen3-size
@@ -673,7 +755,8 @@ the hardware builds and board experiments on the Open Cloud Testbed.
 
 Yifan Zhu worked on related code for the project, prepared and presented the
 introduction, validation, lessons-learned and future-work parts of the final
-presentation, and takes part in the project demo.
+presentation, and recorded a walkthrough of the HLS synthesis and v++ build flow (L1 and
+L3a) on the build VM for the project demo, and took part in the demo.
 
 ## 13. Code sources
 

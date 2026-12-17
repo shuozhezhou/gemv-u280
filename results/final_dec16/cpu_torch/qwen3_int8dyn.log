@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 225/311 [00:00<00:00, 2241.56it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2399.88it/s]
+/mydata/gemv-u280/host/cpu_llm_bench.py:74: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+For migrations of users: 
+1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+see https://github.com/pytorch/ao/issues/2259 for more details
+  model = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+/mydata/venv/lib/python3.10/site-packages/torch/ao/nn/quantized/modules/utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/quantized/Quantizer.cpp:111.)
+  qweight = torch.quantize_per_tensor(
+[cpu] qwen3-0.6b (qwen3), torch 2.14.1+cpu, int8dyn, rapl zones=4
+RESULT cpu_ppl model=qwen3-0.6b prec=int8dyn tokens=203 ppl=83.073
+TEXT >>> Field-programmable gate arrays are semiconductor devices that can be programmed to perform different functions. They are used in various applications, including computing, communication, and other fields. The question is, how do you program a program into a PPGA? What are the steps involved in programming a PPGA? What are the advantages and disadvantages of using a PPGA
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=1 run=1 steps=70 wall=6.546s steps_per_s=10.69 decode_tok_per_s=10.63 rapl_W=118.2 J_per_step=11.0552 decode_J_per_token=11.1111
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=1 run=2 steps=70 wall=6.339s steps_per_s=11.04 decode_tok_per_s=11.00 rapl_W=116.3 J_per_step=10.5332 decode_J_per_token=10.5611
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=1 run=3 steps=70 wall=6.328s steps_per_s=11.06 decode_tok_per_s=11.02 rapl_W=103.3 J_per_step=9.3413 decode_J_per_token=9.3806
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=8 run=1 steps=70 wall=3.185s steps_per_s=21.98 decode_tok_per_s=22.02 rapl_W=124.9 J_per_step=5.6814 decode_J_per_token=5.6762
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=8 run=2 steps=70 wall=3.162s steps_per_s=22.14 decode_tok_per_s=22.07 rapl_W=123.9 J_per_step=5.5978 decode_J_per_token=5.6101
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=8 run=3 steps=70 wall=3.158s steps_per_s=22.16 decode_tok_per_s=22.09 rapl_W=125.1 J_per_step=5.6432 decode_J_per_token=5.6664
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=16 run=1 steps=70 wall=2.716s steps_per_s=25.77 decode_tok_per_s=26.46 rapl_W=148.3 J_per_step=5.7540 decode_J_per_token=5.6127
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=16 run=2 steps=70 wall=2.714s steps_per_s=25.79 decode_tok_per_s=25.60 rapl_W=147.7 J_per_step=5.7282 decode_J_per_token=5.7705
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=16 run=3 steps=70 wall=2.471s steps_per_s=28.33 decode_tok_per_s=28.30 rapl_W=147.3 J_per_step=5.1993 decode_J_per_token=5.2049
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=32 run=1 steps=70 wall=2.810s steps_per_s=24.91 decode_tok_per_s=24.90 rapl_W=186.1 J_per_step=7.4690 decode_J_per_token=7.4887
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=32 run=2 steps=70 wall=2.686s steps_per_s=26.06 decode_tok_per_s=25.86 rapl_W=187.4 J_per_step=7.1905 decode_J_per_token=7.2492
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=32 run=3 steps=70 wall=2.529s steps_per_s=27.68 decode_tok_per_s=27.55 rapl_W=186.6 J_per_step=6.7416 decode_J_per_token=6.7782
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=64 run=1 steps=70 wall=3.146s steps_per_s=22.25 decode_tok_per_s=22.14 rapl_W=213.3 J_per_step=9.5856 decode_J_per_token=9.6273
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=64 run=2 steps=70 wall=3.148s steps_per_s=22.24 decode_tok_per_s=22.13 rapl_W=213.6 J_per_step=9.6064 decode_J_per_token=9.6487
+RESULT cpu_gen model=qwen3-0.6b prec=int8dyn threads=64 run=3 steps=70 wall=3.145s steps_per_s=22.26 decode_tok_per_s=22.15 rapl_W=214.1 J_per_step=9.6159 decode_J_per_token=9.6604

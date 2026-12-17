@@ -1,0 +1,2 @@
+[fpga] gemv_int8_ps_bw (batch <= 8) loaded from build/gemv_int8_ps_bw.hw/gemv_int8_ps_bw.xclbin in 0.1 s
+RESULT bw_steady kernel=gemv_int8_ps_bw nb=8 calls=24921 wall=40.0s ms_per_call=1.3685 ms_per_vector=0.1711 duty=0.85 bit_exact=PASS

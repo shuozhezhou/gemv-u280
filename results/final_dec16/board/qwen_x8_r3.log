@@ -1,0 +1,6 @@
+[fpga] gemv_int8_ps x8 loaded from build/gemv_int8_ps_x8_aligned.hw/gemv_int8_ps_x8_aligned.xclbin in 7.6 s
+[model] Qwen3 28 layers, 596.0 M linear weights, quantized in 4.3 s
+[smooth] alpha=0.5, calibrated on 193 tokens
+[fpga] 568.4 MiB INT8 weights resident in HBM (0.3 s)
+TEXT >>> Field-programmable gate arrays are a cornerstone of modern electronics, enabling the creation of complex and highly integrated circuits. However, the increasing complexity and size of these arrays have led to significant challenges in their performance and reliability. One of the most critical issues is the degradation of performance and reliability due to the accumulation of defects in the gate structures. This degradation can
+RESULT gen backend=fpga smooth=0.5 prompt_tokens=7 new_tokens=64 steps=70 wall=6.10s (11.47 steps/s) gemvs=7910 fpga_kernel_time=2.15s (30.7 ms/token, 7910 calls, 19.43 GB/s of weights incl. call overhead) new_tok_per_s=10.49 decode_wall=6.10s decode_tok_per_s=10.49 decode_kernel=2.147s (33.55 ms/token) decode_passes=7910 (123.59 per token)

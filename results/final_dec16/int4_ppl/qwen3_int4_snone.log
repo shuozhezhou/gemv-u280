@@ -1,0 +1,2 @@
+[model] Qwen3 28 layers, 596.0 M linear weights, quantized in 4.6 s
+RESULT ppl backend=golden wbits=4 smooth=None tokens=203 ppl=33.010 time=622.4s gemvs=22939 mismatches=0

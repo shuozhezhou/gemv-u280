@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 177/311 [00:00<00:00, 1761.97it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2070.91it/s]
+[cpu] qwen3-0.6b (qwen3), torch 2.14.1+cpu, fp32, rapl zones=4
+RESULT cpu_ppl model=qwen3-0.6b prec=fp32 tokens=203 ppl=18.893
+TEXT >>> Field-programmable gate arrays are a cornerstone of modern electronics, enabling a wide range of applications from basic computing to advanced computing systems. However, the complexity and cost associated with their fabrication and maintenance necessitate a deeper understanding of their underlying principles and the challenges they present. This unit will explore the design and implementation of programmable gate arrays, focusing on the
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=1 run=1 steps=70 wall=16.275s steps_per_s=4.30 decode_tok_per_s=4.34 rapl_W=116.4 J_per_step=27.0541 decode_J_per_token=26.8387
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=1 run=2 steps=70 wall=15.072s steps_per_s=4.64 decode_tok_per_s=4.62 rapl_W=115.9 J_per_step=24.9520 decode_J_per_token=25.0582
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=1 run=3 steps=70 wall=14.687s steps_per_s=4.77 decode_tok_per_s=4.77 rapl_W=111.7 J_per_step=23.4385 decode_J_per_token=23.3557
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=8 run=1 steps=70 wall=4.131s steps_per_s=16.94 decode_tok_per_s=16.88 rapl_W=137.4 J_per_step=8.1108 decode_J_per_token=8.1394
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=8 run=2 steps=70 wall=4.106s steps_per_s=17.05 decode_tok_per_s=17.01 rapl_W=137.4 J_per_step=8.0582 decode_J_per_token=8.0767
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=8 run=3 steps=70 wall=4.154s steps_per_s=16.85 decode_tok_per_s=16.79 rapl_W=137.2 J_per_step=8.1394 decode_J_per_token=8.1656
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=16 run=1 steps=70 wall=3.550s steps_per_s=19.72 decode_tok_per_s=19.45 rapl_W=160.5 J_per_step=8.1377 decode_J_per_token=8.2478
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=16 run=2 steps=70 wall=3.225s steps_per_s=21.71 decode_tok_per_s=21.63 rapl_W=161.8 J_per_step=7.4549 decode_J_per_token=7.4806
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=16 run=3 steps=70 wall=3.216s steps_per_s=21.76 decode_tok_per_s=21.69 rapl_W=162.0 J_per_step=7.4420 decode_J_per_token=7.4648
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=32 run=1 steps=70 wall=3.332s steps_per_s=21.01 decode_tok_per_s=21.02 rapl_W=190.7 J_per_step=9.0797 decode_J_per_token=9.1102
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=32 run=2 steps=70 wall=3.098s steps_per_s=22.60 decode_tok_per_s=22.50 rapl_W=200.9 J_per_step=8.8900 decode_J_per_token=8.9271
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=32 run=3 steps=70 wall=3.098s steps_per_s=22.59 decode_tok_per_s=22.50 rapl_W=200.9 J_per_step=8.8904 decode_J_per_token=8.9269
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=64 run=1 steps=70 wall=4.237s steps_per_s=16.52 decode_tok_per_s=16.46 rapl_W=203.0 J_per_step=12.2857 decode_J_per_token=12.3283
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=64 run=2 steps=70 wall=4.364s steps_per_s=16.04 decode_tok_per_s=15.95 rapl_W=203.9 J_per_step=12.7114 decode_J_per_token=12.7764
+RESULT cpu_gen model=qwen3-0.6b prec=fp32 threads=64 run=3 steps=70 wall=3.919s steps_per_s=17.86 decode_tok_per_s=17.80 rapl_W=203.2 J_per_step=11.3769 decode_J_per_token=11.4119

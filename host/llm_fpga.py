@@ -38,6 +38,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import gen_data  # noqa: E402  (quantize_weights, quantize_activation, GROUP)
 
 G = gen_data.GROUP
+# Weight quantizer: INT8 (default) or INT4 with --wbits 4 (gen_data.quantize_weights4, the L3c format).
+QUANT_W = gen_data.quantize_weights
 
 
 # ------------------------------------------------------------------ model files
@@ -137,7 +139,7 @@ class Linear:
         self.M, self.K = self.W.shape
         assert self.K % G == 0 and self.K <= 4096, (name, self.W.shape)
         self.d = None                                           # per-input-channel smoothing factors
-        self.Wq, self.s = gen_data.quantize_weights(self.W)   # same quantizer as the test data
+        self.Wq, self.s = QUANT_W(self.W)   # same quantizer as the test data
         self.dev = None
         self.amax = np.zeros(self.K, np.float32)               # calibration: max |x_k| seen
 
@@ -146,7 +148,7 @@ class Linear:
         wmax = np.abs(self.W).max(axis=0)
         d = (np.maximum(self.amax, 1e-5) ** alpha / np.maximum(wmax, 1e-5) ** (1 - alpha)).astype(np.float32)
         self.d = d
-        self.Wq, self.s = gen_data.quantize_weights((self.W * d[None, :]).astype(np.float32))
+        self.Wq, self.s = QUANT_W((self.W * d[None, :]).astype(np.float32))
 
 
 def golden_int8_fast(Wq, s, xq, sx):
@@ -599,7 +601,13 @@ def main():
     ap.add_argument("--min-ngram", type=int, default=1, help="shortest n-gram match that may propose drafts")
     ap.add_argument("--batch", type=int, default=8, help="tokens per weight pass for batched ppl / prefill")
     ap.add_argument("--ref", help=".npz from a non-speculative run: check the generated ids are identical")
+    ap.add_argument("--wbits", type=int, choices=[8, 4], default=8,
+                    help="4: INT4 weights (q in [-7, 7], group 64) with the bit-exact gemv_int4_ps golden; CPU backends only")
     a = ap.parse_args()
+    global QUANT_W
+    if a.wbits == 4:
+        assert a.backend != "fpga", "--wbits 4 is for the CPU golden model (the LLM driver uploads INT8 only)"
+        QUANT_W = gen_data.quantize_weights4
 
     arch = json.load(open(os.path.join(a.model, "config.json"))).get("model_type", "gpt2")
     tok = Tokenizer(a.model, qwen=arch.startswith("qwen"))
@@ -608,7 +616,7 @@ def main():
     if a.backend == "fpga":
         fpga = FPGABatch(a.xclbin, a.kernel) if batched else FPGA(a.xclbin, a.kernel, a.cus)
     m = (Qwen3 if arch.startswith("qwen") else GPT2)(a.model, a.backend, fpga, a.check)
-    m.golden = golden_for(a.kernel)
+    m.golden = gen_data.golden_int4_ps if a.wbits == 4 else golden_for(a.kernel)
     if a.smooth is not None:
         m.calibrate(tok.encode(open(a.calib, encoding="utf-8").read())[:256], a.smooth)
     m.to_device()
@@ -625,7 +633,7 @@ def main():
             lg = logits[t].astype(np.float64)
             lse = lg.max() + np.log(np.exp(lg - lg.max()).sum())
             nll.append(lse - lg[ids[t + 1]])
-        print(f"RESULT ppl backend={a.backend} smooth={a.smooth} tokens={len(ids)} ppl={np.exp(np.mean(nll)):.3f} "
+        print(f"RESULT ppl backend={a.backend} wbits={a.wbits} smooth={a.smooth} tokens={len(ids)} ppl={np.exp(np.mean(nll)):.3f} "
               f"time={time.time()-t0:.1f}s gemvs={m.gemvs} mismatches={m.mismatch}"
               + (f" weight_passes={fpga.calls} kernel={fpga.kernel_s:.2f}s nb_hist={fpga.hist}"
                  if fpga is not None and batched else ""))

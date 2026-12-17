@@ -1,0 +1,3 @@
+[model] 12 layers, 123.5 M linear weights, quantized in 1.2 s
+[smooth] alpha=0.4, calibrated on 194 tokens
+RESULT ppl backend=golden wbits=4 smooth=0.4 tokens=204 ppl=28.062 time=168.1s gemvs=9996 mismatches=0

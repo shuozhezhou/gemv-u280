@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 7853.31it/s]
+[cpu] gpt2 (gpt2), torch 2.14.1+cpu, fp32, rapl zones=4
+RESULT cpu_ppl model=gpt2 prec=fp32 tokens=204 ppl=13.507
+TEXT >>> Field-programmable gate arrays are used to control the power supply and the power supply voltage. The power supply voltage is controlled by the voltage regulator. The power supply voltage is controlled by the voltage regulator.\n\nThe power supply voltage is controlled by the voltage regulator. The power supply voltage is controlled by the voltage regulator. The power supply voltage is controlled
+RESULT cpu_gen model=gpt2 prec=fp32 threads=1 run=1 steps=70 wall=4.201s steps_per_s=16.66 decode_tok_per_s=16.65 rapl_W=111.5 J_per_step=6.6934 decode_J_per_token=6.6964
+RESULT cpu_gen model=gpt2 prec=fp32 threads=1 run=2 steps=70 wall=4.193s steps_per_s=16.69 decode_tok_per_s=16.68 rapl_W=111.5 J_per_step=6.6786 decode_J_per_token=6.6837
+RESULT cpu_gen model=gpt2 prec=fp32 threads=1 run=3 steps=70 wall=4.189s steps_per_s=16.71 decode_tok_per_s=16.70 rapl_W=110.4 J_per_step=6.6031 decode_J_per_token=6.6032
+RESULT cpu_gen model=gpt2 prec=fp32 threads=8 run=1 steps=70 wall=1.387s steps_per_s=50.48 decode_tok_per_s=50.52 rapl_W=139.4 J_per_step=2.7610 decode_J_per_token=2.7557
+RESULT cpu_gen model=gpt2 prec=fp32 threads=8 run=2 steps=70 wall=1.381s steps_per_s=50.68 decode_tok_per_s=50.52 rapl_W=138.6 J_per_step=2.7352 decode_J_per_token=2.7422
+RESULT cpu_gen model=gpt2 prec=fp32 threads=8 run=3 steps=70 wall=1.380s steps_per_s=50.73 decode_tok_per_s=50.58 rapl_W=138.6 J_per_step=2.7312 decode_J_per_token=2.7387
+RESULT cpu_gen model=gpt2 prec=fp32 threads=16 run=1 steps=70 wall=1.281s steps_per_s=54.63 decode_tok_per_s=54.71 rapl_W=159.7 J_per_step=2.9230 decode_J_per_token=2.9232
+RESULT cpu_gen model=gpt2 prec=fp32 threads=16 run=2 steps=70 wall=1.189s steps_per_s=58.87 decode_tok_per_s=58.65 rapl_W=163.4 J_per_step=2.7750 decode_J_per_token=2.7838
+RESULT cpu_gen model=gpt2 prec=fp32 threads=16 run=3 steps=70 wall=1.183s steps_per_s=59.18 decode_tok_per_s=58.96 rapl_W=163.6 J_per_step=2.7640 decode_J_per_token=2.7726
+RESULT cpu_gen model=gpt2 prec=fp32 threads=32 run=1 steps=70 wall=1.453s steps_per_s=48.18 decode_tok_per_s=48.03 rapl_W=181.6 J_per_step=3.7684 decode_J_per_token=3.7871
+RESULT cpu_gen model=gpt2 prec=fp32 threads=32 run=2 steps=70 wall=1.410s steps_per_s=49.66 decode_tok_per_s=49.56 rapl_W=189.7 J_per_step=3.8205 decode_J_per_token=3.8346
+RESULT cpu_gen model=gpt2 prec=fp32 threads=32 run=3 steps=70 wall=1.267s steps_per_s=55.24 decode_tok_per_s=55.57 rapl_W=196.7 J_per_step=3.5607 decode_J_per_token=3.5406
+RESULT cpu_gen model=gpt2 prec=fp32 threads=64 run=1 steps=70 wall=1.243s steps_per_s=56.32 decode_tok_per_s=56.08 rapl_W=204.3 J_per_step=3.6272 decode_J_per_token=3.6385
+RESULT cpu_gen model=gpt2 prec=fp32 threads=64 run=2 steps=70 wall=1.270s steps_per_s=55.14 decode_tok_per_s=54.80 rapl_W=204.0 J_per_step=3.7005 decode_J_per_token=3.7230
+RESULT cpu_gen model=gpt2 prec=fp32 threads=64 run=3 steps=70 wall=1.357s steps_per_s=51.57 decode_tok_per_s=51.05 rapl_W=205.2 J_per_step=3.9800 decode_J_per_token=4.0206
